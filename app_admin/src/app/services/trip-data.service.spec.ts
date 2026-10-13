@@ -62,4 +62,20 @@ describe('TripDataService (mock HTTP backend)', () => {
     expect(req.request.method).toBe('DELETE');
     req.flush(mockTrip);
   });
+
+  it('login() sends POST /api/login with name, email, and password', () => {
+    service.login({ name: '', email: 'admin@travlr.com' }, 'TestPass123!').subscribe();
+    const req = httpMock.expectOne('http://localhost:3000/api/login');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ name: '', email: 'admin@travlr.com', password: 'TestPass123!' });
+    req.flush({ token: 'mock.jwt.token' });
+  });
+
+  it('register() sends POST /api/register', () => {
+    service.register({ name: 'Test Admin', email: 'admin@travlr.com' }, 'TestPass123!').subscribe();
+    const req = httpMock.expectOne('http://localhost:3000/api/register');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body.name).toBe('Test Admin');
+    req.flush({ token: 'mock.jwt.token' });
+  });
 });

@@ -4,6 +4,7 @@ import { of } from 'rxjs';
 
 import { TripCardComponent } from './trip-card.component';
 import { TripDataService } from '../services/trip-data.service';
+import { AuthenticationService } from '../services/authentication.service';
 import { trips } from '../data/trips';
 
 describe('TripCardComponent (mock data)', () => {
@@ -12,14 +13,18 @@ describe('TripCardComponent (mock data)', () => {
   const mockTrip = trips[0];
   const mockRouter = { navigate: vi.fn() };
   const mockService = { deleteTrip: vi.fn(() => of(mockTrip)) };
+  let loggedIn = true;
+  const mockAuth = { isLoggedIn: () => loggedIn };
 
   beforeEach(async () => {
     vi.clearAllMocks();
+    loggedIn = true;
     await TestBed.configureTestingModule({
       imports: [TripCardComponent],
       providers: [
         { provide: Router, useValue: mockRouter },
-        { provide: TripDataService, useValue: mockService }
+        { provide: TripDataService, useValue: mockService },
+        { provide: AuthenticationService, useValue: mockAuth }
       ]
     }).compileComponents();
 
@@ -56,5 +61,20 @@ describe('TripCardComponent (mock data)', () => {
     vi.spyOn(window, 'confirm').mockReturnValue(false);
     component.deleteTrip(mockTrip as any);
     expect(mockService.deleteTrip).not.toHaveBeenCalled();
+  });
+
+  it('shows Edit and Delete buttons when logged in', () => {
+    const buttons = (fixture.nativeElement as HTMLElement).querySelectorAll('button');
+    expect(Array.from(buttons).map(b => b.textContent?.trim())).toEqual(['Edit Trip', 'Delete Trip']);
+  });
+
+  it('hides Edit and Delete buttons when logged out', () => {
+    loggedIn = false;
+    const loggedOut = TestBed.createComponent(TripCardComponent);
+    loggedOut.componentRef.setInput('trip', mockTrip);
+    loggedOut.detectChanges();
+    const el = loggedOut.nativeElement as HTMLElement;
+    expect(el.querySelectorAll('button').length).toBe(0);
+    expect(el.querySelector('.card-header')?.textContent).toContain('Gale Reef'); // card still shows
   });
 });

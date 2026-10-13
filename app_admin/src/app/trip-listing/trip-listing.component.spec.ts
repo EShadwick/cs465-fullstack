@@ -4,18 +4,25 @@ import { of } from 'rxjs';
 
 import { TripListingComponent } from './trip-listing.component';
 import { TripDataService } from '../services/trip-data.service';
+import { AuthenticationService } from '../services/authentication.service';
 import { trips } from '../data/trips';
 
 describe('TripListingComponent (mock data)', () => {
   let fixture: ComponentFixture<TripListingComponent>;
   let component: TripListingComponent;
   let mockService: { getTrips: any, deleteTrip: any };
+  let loggedIn = true;
+  const mockAuth = { isLoggedIn: () => loggedIn };
 
-  async function setup(data: any[]) {
+  async function setup(data: any[], isLoggedIn = true) {
+    loggedIn = isLoggedIn;
     mockService = { getTrips: vi.fn(() => of(data)), deleteTrip: vi.fn() };
     await TestBed.configureTestingModule({
       imports: [TripListingComponent],
-      providers: [provideRouter([])]
+      providers: [
+        provideRouter([]),
+        { provide: AuthenticationService, useValue: mockAuth }
+      ]
     })
     // The component registers TripDataService in its own providers,
     // so swap in the mock at the component level.
@@ -57,5 +64,12 @@ describe('TripListingComponent (mock data)', () => {
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).querySelectorAll('app-trip-card').length).toBe(2);
     expect(component.message).toBe('There are 2 trips available.');
+  });
+
+  it('hides the Add Trip button when logged out but still lists trips', async () => {
+    await setup(trips, false);
+    const el = fixture.nativeElement as HTMLElement;
+    expect(Array.from(el.querySelectorAll('button')).some(b => b.textContent?.includes('Add Trip'))).toBe(false);
+    expect(el.querySelectorAll('app-trip-card').length).toBe(3);
   });
 });

@@ -1,0 +1,19 @@
+<nav class="navbar navbar-expand navbar-light bg-light mb-3">
+  <div class="container-fluid">
+    <a class="navbar-brand" routerLink=""><img src="assets/images/logo.png" alt="Travlr Getaways" height="50"></a>
+    <div class="navbar-nav me-auto">
+      <a class="nav-link" routerLink="" routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }">Trips</a>
+    </div>
+    <!-- Toggle between Log In and Log Out based on our current state -->
+    <div class="navbar-nav align-items-center">
+      <a class="nav-link" routerLink="login" *ngIf="!isLoggedIn()">
+        <span class="has-icon-left">Log In</span>
+      </a>
+      <span class="navbar-text me-3" *ngIf="isLoggedIn()">Signed in as {{ getUserName() }}</span>
+      <a class="nav-link active" role="button" (click)="onLogout()" *ngIf="isLoggedIn()">
+        <span class="has-icon-left">Log Out</span>
+      </a>
+    </div>
+  </div>
+</nav>
